@@ -1,0 +1,69 @@
+
+name: Build CZTGodot
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Windows x64
+    runs-on: macos-latest
+
+    steps:
+      
+      - name: Checkout Upstream
+        uses: actions/checkout@v4
+        with:
+          repository: Jsk0o0/cztgodot
+          ref: main
+          path: upstream
+
+    
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: true
+
+      
+      - name: Check Godot
+        run: godot --version
+
+      
+      - name: Prepare Build
+        run: mkdir -p upstream/out/win
+
+      
+      - name: Import Project
+        run: |
+          godot --headless \
+            --path upstream/godot \
+            --editor \
+            --quit
+
+     
+      - name: Export Windows
+        run: |
+          godot --headless \
+            --path upstream/godot \
+            --export-release "Windows Desktop" \
+            ../out/win/czt.exe
+
+      
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CZTGodot-Windows-x64
+          path: |
+            upstream/out/win/czt.exe
+            upstream/out/win/czt.pck
+          if-no-files-found: error
+          retention-days: 14
